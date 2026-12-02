@@ -1,56 +1,64 @@
 # Part 2: Agentic EDA with the Colab Data Science Agent
 
-Tool: the Data Science Agent built into Google Colab (Gemini), listed in the course slide deck
-([announcement](https://developers.googleblog.com/en/data-science-agent-in-colab-with-gemini/)).
-Instead of writing the EDA code by hand, we give the agent a goal; it plans, writes code, runs it and reports.
-
 **Video walkthrough:** `YOUTUBE_LINK_PART2` (placeholder, to be added)
 
-**Status: not run yet.** Follow the steps below, then fill in the results table.
+Tool: the Data Science Agent built into Google Colab (Gemini), listed in the course slide deck
+([announcement](https://developers.googleblog.com/en/data-science-agent-in-colab-with-gemini/)).
+Instead of writing the EDA code by hand, we give the agent a goal; it plans, writes code and runs it.
 
-## Files to upload
+## Notebooks written by the agent
 
-| File | What it is |
+| Notebook | Input |
 |---|---|
-| `data/airbnb_for_agent.csv` | NYC Airbnb 2019 without host names and host ids |
-| `data/power_hourly_for_agent.csv` | Household power resampled to hourly means, gaps left empty |
+| [airbnb_agent_eda.ipynb](airbnb_agent_eda.ipynb) | NYC Airbnb 2019 without host names and host ids |
+| [power_agent_eda.ipynb](power_agent_eda.ipynb) | Household power resampled to hourly means |
 
-Both are created locally by `python part2_agentic_eda/make_agent_inputs.py` and are not committed.
+All code cells have output and no errors. The final written summary requested in prompt 5 is not saved in either notebook.
 
-## Steps (repeat once per dataset, one notebook each)
+## Verification: what the agent got right
 
-1. Open <https://colab.research.google.com> and create a new notebook.
-2. Open the Gemini panel (spark icon) and attach or upload the CSV.
-3. Send the prompts below one at a time. Read the proposed plan before you run it.
-4. When it finishes, use **Runtime > Restart and run all** to confirm the code reproduces.
-5. **File > Download .ipynb** and save it here as `airbnb_agent_eda.ipynb` or `power_agent_eda.ipynb`.
+| Claim or step | Check |
+|---|---|
+| Airbnb: missing review fields are structural | Correct: all 10,052 have zero reviews, same as the Part 1 analysis |
+| Airbnb: 11 listings have price 0 | Correct |
+| Power: no timestamps are absent, values are missing | Correct (432 hours; Part 1 has 431 because it drops the incomplete first and last hours) |
+| Power: `Global_intensity` is almost identical to the target (r = 0.999) | Correct, and a leak if used for the same hour |
 
-## Prompts: Airbnb
+## Verification: what needed correction
 
-1. > Perform exploratory data analysis on airbnb_for_agent.csv. Profile every column, quantify missing values and duplicates, and visualise distributions and relationships with price. Explain each finding.
-2. > Investigate whether the missing values are random or structural, and recommend an imputation strategy with evidence.
-3. > Find outliers and anomalies, compare at least two detection methods, and say which rows you would remove and why.
-4. > Cluster the listings without using price, choose the number of clusters with a justification, and describe each cluster.
-5. > Summarise the five most important findings and list any assumptions or weaknesses in your own analysis.
+Reproduce with `python make_agent_inputs.py` and then `python verify_agent_claims.py`.
 
-## Prompts: household power
+| What the agent did | Problem found |
+|---|---|
+| Chose linear interpolation as the lowest-error imputation method (shown in its metric table) | It hid only random single hours. In the real data 425 of 432 missing hours are in gaps of 6 hours or more, where a seasonal mean has lower error (6 h: 0.575 vs 0.635 kW; 24 h: 0.557 vs 0.739 kW) |
+| Computed the seasonal imputation mean | The mean uses the whole series, including future values, although a code comment discusses avoiding that |
+| Flagged anomalies with a global z-score above 3 | All 429 flagged hours are high ones; no unusually low hour can be flagged, and hour of day and season are ignored |
+| Ranked 2006-12-16 as the second most anomalous day | Artifact: that day has only 7 observed hours (the recording starts in the evening) |
+| Chose k = 4 clusters from the elbow plot | Silhouette score does not support it: k = 2 is 0.332, k = 4 is 0.252, the lowest of k = 2 to 7 |
+| Cluster step | The profiling cells appear twice, and the clusters are not described in words |
+| Removed prices of 0 and above $1,000 (250 rows) | The $1,000 limit is a judgement call applied to price only; 14 listings with a minimum stay above 365 nights remain |
+| Leakage question | Printed correlations but gave no written answer about which columns to exclude |
 
-1. > Perform exploratory time series analysis on power_hourly_for_agent.csv. The target is Global_active_power. Check gaps, trend, daily, weekly and yearly seasonality, autocorrelation and stationarity.
-2. > Compare several imputation methods for the gaps by hiding observed values, and choose one. Say whether it uses future values.
-3. > Detect anomalous hours and days and explain them.
-4. > Which columns would leak information if used to forecast the next hour of Global_active_power?
-5. > Summarise the five most important findings and list any assumptions or weaknesses in your own analysis.
+## Agent versus manual work
 
-## Results: agent versus manual analysis (fill in after running)
+- **Faster:** the agent produced standard profiling, plots and a first pass at every task from short prompts.
+- **Weaker:** it did not test its method choices against the structure of the data (gap lengths, incomplete days, cluster quality).
+- **Lesson:** treat its output as a draft and check each conclusion.
 
-Check each claim against the Part 1 notebooks. Do not accept an agent claim you have not verified.
+## Prompts used
 
-| Question | Manual result (Part 1) | What the agent said | Agree? |
-|---|---|---|---|
-| Airbnb: why are `reviews_per_month` values missing? | Structural: all 10,052 have zero reviews | | |
-| Airbnb: invalid prices | 11 listings with price 0 | | |
-| Airbnb: price distribution | Skew 19.1 raw, 0.55 after log | | |
-| Power: missing data | See notebook section 2 | | |
-| Power: leaking columns | Same-hour intensity, sub-metering, voltage | | |
-| Anything the agent found that the manual work missed | | | |
-| Anything the agent got wrong | | | |
+Airbnb:
+
+1. Perform exploratory data analysis on airbnb_for_agent.csv. Profile every column, quantify missing values and duplicates, and visualise distributions and relationships with price. Explain each finding.
+2. Investigate whether the missing values are random or structural, and recommend an imputation strategy with evidence.
+3. Find outliers and anomalies, compare at least two detection methods, and say which rows you would remove and why.
+4. Cluster the listings without using price, choose the number of clusters with a justification, and describe each cluster.
+5. Summarise the five most important findings and list any assumptions or weaknesses in your own analysis.
+
+Household power:
+
+1. Perform exploratory time series analysis on power_hourly_for_agent.csv. The target is Global_active_power. Check gaps, trend, daily, weekly and yearly seasonality, autocorrelation and stationarity.
+2. Compare several imputation methods for the gaps by hiding observed values, and choose one. Say whether it uses future values.
+3. Detect anomalous hours and days and explain them.
+4. Which columns would leak information if used to forecast the next hour of Global_active_power?
+5. Summarise the five most important findings and list any assumptions or weaknesses in your own analysis.

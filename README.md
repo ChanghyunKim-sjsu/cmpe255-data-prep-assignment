@@ -14,7 +14,7 @@
 |---|---|
 | [part1_tabular_airbnb/](part1_tabular_airbnb/airbnb_nyc_pipeline.ipynb) | Executed notebook: NYC Airbnb 2019, price prediction |
 | [part1_timeseries_power/](part1_timeseries_power/household_power_pipeline.ipynb) | Executed notebook: household power, one-hour-ahead forecast |
-| [part2_agentic_eda/](part2_agentic_eda/README.md) | Agentic EDA with the Colab Data Science Agent (steps and prompts; not yet run) |
+| [part2_agentic_eda/](part2_agentic_eda/README.md) | Agentic EDA with the Colab Data Science Agent: two agent notebooks, prompts, and a verification of the agent's results |
 | [reports/](reports/) | Automated EDA reports (download the HTML to view) and model result tables |
 
 ## What each Part 1 notebook does
