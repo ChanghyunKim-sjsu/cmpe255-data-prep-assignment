@@ -4,9 +4,9 @@
 
 | Video | Link |
 |---|---|
-| Part 1, tabular: code walkthrough and user journey | _to be added_ |
-| Part 1, time series: code walkthrough and user journey | _to be added_ |
-| Part 2, agentic EDA: walkthrough and user journey | _to be added_ |
+| Part 1, tabular: code walkthrough and user journey | `YOUTUBE_LINK_PART1_TABULAR` (to be added) |
+| Part 1, time series: code walkthrough and user journey | `YOUTUBE_LINK_PART1_TIMESERIES` (to be added) |
+| Part 2, agentic EDA: walkthrough and user journey | `YOUTUBE_LINK_PART2` (to be added) |
 
 ## Contents
 

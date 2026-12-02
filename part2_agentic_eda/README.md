@@ -4,6 +4,8 @@ Tool: the Data Science Agent built into Google Colab (Gemini), listed in the cou
 ([announcement](https://developers.googleblog.com/en/data-science-agent-in-colab-with-gemini/)).
 Instead of writing the EDA code by hand, we give the agent a goal; it plans, writes code, runs it and reports.
 
+**Video walkthrough:** `YOUTUBE_LINK_PART2` (placeholder, to be added)
+
 **Status: not run yet.** Follow the steps below, then fill in the results table.
 
 ## Files to upload
