@@ -13,7 +13,7 @@ Instead of writing the EDA code by hand, we give the agent a goal; it plans, wri
 | [airbnb_agent_eda.ipynb](airbnb_agent_eda.ipynb) | NYC Airbnb 2019 without host names and host ids |
 | [power_agent_eda.ipynb](power_agent_eda.ipynb) | Household power resampled to hourly means |
 
-All code cells have output and no errors. The final written summary requested in prompt 5 was answered in the Gemini chat panel, so it is not saved in either notebook.
+All code cells have output and no errors. The final written summaries (prompt 5) were answered in the Gemini chat panel rather than in the notebooks. They are copied here: [Airbnb](airbnb_agent_summary.md), [household power](power_agent_summary.md).
 
 ## Verification: what the agent got right
 
@@ -37,6 +37,20 @@ Reproduce with `python make_agent_inputs.py` and then `python verify_agent_claim
 | Chose k = 4 clusters from the elbow plot | Silhouette score does not support it: k = 2 is 0.332, k = 4 is 0.252, the lowest of k = 2 to 7 |
 | Cluster step | The profiling cells appear twice, and the notebook does not describe the clusters in words |
 | Removed prices of 0 and above $1,000 (250 rows) | The $1,000 limit is a judgement call applied to price only; 14 listings with a minimum stay above 365 nights remain |
+
+## Verification: claims in the chat summaries
+
+| Agent claim | Check |
+|---|---|
+| Airbnb: 20.56% of listings have missing review fields because they have no reviews | Correct |
+| Airbnb: segments include "Highly-rated traveler favorites" | Unsupported: the data has no ratings, only review counts |
+| Airbnb: segments include "Corporate" | Unsupported: no column describes the guest or the purpose of the stay |
+| Power: no persistent long-term trend | Broadly supported: yearly means for 2007 to 2010 are 1.06 to 1.12 kW |
+| Power: weekends use more power | Correct: 1.23 kW against 1.04 kW on weekdays |
+| Power: space heating and occupancy are the principal drivers | Unsupported: there is no temperature or occupancy data |
+| Power: daily and weekly patterns are exceptionally clean and consistent | Overstated: in Part 1, repeating the previous day or week gives a negative R² on the test period |
+| Power: linear interpolation is best for typical gaps | Misleading: 5 of the 12 hourly gaps are one hour, but 425 of the 432 missing hours are in 7 gaps of 15 hours or more |
+| Power: the largest spikes occurred over winter holidays and were explained | Overstated: only 4 of the 12 flagged days are in December (one has just 7 hours), and the notebook gives no explanation |
 
 ## Agent versus manual work
 
