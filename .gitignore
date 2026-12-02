@@ -1,0 +1,9 @@
+.venv/
+.tools/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+part2_agentic_eda/data/
+part1_tabular_airbnb/log_price/
+part1_timeseries_power/power/
+video_scripts/
